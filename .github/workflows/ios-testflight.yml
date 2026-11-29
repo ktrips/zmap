@@ -113,3 +113,21 @@ jobs:
           xcrun altool --upload-app --type ios \
             -f "$RUNNER_TEMP"/export/*.ipa \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+      # 自動署名は実行のたびに Apple Development 証明書を1枚作る(名前は "Created via API")。
+      # 溜まると上限に達して Archive が失敗するので、成否にかかわらず最後に片付ける(自分の証明書と配布用証明書は残す)
+      - name: CI が作った開発用証明書を片付ける
+        if: always()
+        run: |
+          pip3 install --quiet pyjwt cryptography requests || true
+          python3 - <<'PY'
+          import os,time,jwt,requests
+          kid,iss=os.environ["ASC_KEY_ID"],os.environ["ASC_ISSUER_ID"]
+          key=open(os.path.expanduser(f"~/.private_keys/AuthKey_{kid}.p8")).read()
+          tok=jwt.encode({"iss":iss,"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"},key,algorithm="ES256",headers={"kid":kid,"typ":"JWT"})
+          H={"Authorization":"Bearer "+tok}
+          A="https://api.appstoreconnect.apple.com/v1/certificates"
+          r=requests.get(A,params={"limit":200},headers=H); r.raise_for_status()
+          ids=[c["id"] for c in r.json()["data"] if c["attributes"]["certificateType"]=="DEVELOPMENT" and c["attributes"].get("displayName")=="Created via API"]
+          for i in ids: print("revoke",i,requests.delete(f"{A}/{i}",headers=H).status_code)
+          print("revoked",len(ids))
+          PY
