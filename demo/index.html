@@ -301,6 +301,9 @@ function gDrawMap(){
         gRegions.push(new google.maps.Polygon({map:gmap,paths:s.rings.map(rg=>rg.map(([x,y])=>({lat:y,lng:x}))),strokeColor:"#0b7a5c",strokeOpacity:s.partial?.65:1,strokeWeight:s.partial?2:3,fillColor:"#2fbf8f",fillOpacity:s.partial?.14:.3,clickable:false}));
     }else for(const b of regionBoxes(prefix,true))
       gRegions.push(new google.maps.Rectangle({map:gmap,bounds:{north:b.lat[1],south:b.lat[0],east:b.lon[1],west:b.lon[0]},strokeColor:"#0b7a5c",strokeWeight:2,fillColor:"#0b7a5c",fillOpacity:.2,clickable:false}));
+    // 3桁の郵便番号の範囲の縁取り(桁が増えて3桁になると、その範囲の輪郭が太く出る)
+    for(const rg of regionOutlines)
+      gRegions.push(new google.maps.Polygon({map:gmap,paths:[rg.map(([x,y])=>({lat:y,lng:x}))],strokeColor:"#c2410c",strokeOpacity:1,strokeWeight:prefix.length>=3?4:2,fillColor:"#fb923c",fillOpacity:prefix.length>=3?.16:.05,clickable:false,zIndex:5}));
   }else gcircle=new google.maps.Circle({map:gmap,center:c,radius:RADIUS_KM[stage]*1000,strokeColor:"#0b7a5c",strokeWeight:2,fillColor:"#0b7a5c",fillOpacity:.22,clickable:false});
   if(gpin)gpin.setMap(null);if(gtruth)gtruth.setMap(null);if(gline)gline.setMap(null);
   gpin=gtruth=gline=null;
@@ -406,7 +409,10 @@ function fallbackBoxes(px,tight){
 // 日本: demo/zip3.json(上3桁 → 市区町村コード)と demo/muni/<県>.json(市区町村の境界)。scripts/gen-zip3.mjs で作る
 // 米国: demo/us-zip3.json(ZIP3 → 範囲の凸包)。scripts/gen-us-zip3.mjs で作る
 // 上1〜2桁のときは、その桁で始まるすべての3桁の範囲をまとめて出す
-let regionShapes=[],regionKey="",regionInfo={names:[]},regionReq=0;
+let regionShapes=[],regionKey="",regionInfo={names:[]},regionReq=0,regionOutlines=[];
+// 日本: demo/zip3-area.json(上3桁 → 範囲の輪郭リング)。scripts/gen-zip3-area.mjs で作る。無ければ縁取りは出さない
+let AREA=null;
+const loadArea=()=>AREA?Promise.resolve(AREA):loadJson("zip3-area.json").then(d=>(AREA=d)).catch(()=>(AREA={}));
 let ZIP3=null,USZ3=null;const muniFiles={};
 const loadJson=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url+" "+r.status);return r.json();});
 const loadZip3=()=>ZIP3?Promise.resolve(ZIP3):loadJson("zip3.json").then(d=>(ZIP3=d));
@@ -415,7 +421,7 @@ const loadMuni=pf=>muniFiles[pf]||(muniFiles[pf]=loadJson(`muni/${pf}.json`));
 async function loadRegion(px){
   px=String(px||"").replace(/\D/g,"").slice(0,3);
   if(regionKey===px&&px)return;
-  const my=++regionReq,shapes=[],names=[];
+  const my=++regionReq,shapes=[],names=[],outlines=[];
   if(px){
     if(isUS()){
       const z=await loadUsZ3();
@@ -425,6 +431,8 @@ async function loadRegion(px){
       for(const [k,list] of Object.entries(z.z))for(const c of list){const id=c.replace("*","");(member[id]=member[id]||[]).push(k);if(k.startsWith(px))ids.add(id);}
       const files=await Promise.all([...new Set([...ids].map(id=>id.slice(0,2)))].map(loadMuni));
       const geo={};files.forEach(f=>Object.assign(geo,f));
+      const ar=await loadArea();
+      for(const k of Object.keys(ar).filter(k=>k.startsWith(px)))for(const ring of ar[k])outlines.push(ring);
       for(const id of ids){
         // その市区町村が複数の3桁にまたがり、入力した桁に含まれない3桁もあるときは「一部」
         const partial=!member[id].every(k=>k.startsWith(px));
@@ -434,7 +442,7 @@ async function loadRegion(px){
     }
   }
   if(my!==regionReq)return;
-  regionShapes=shapes;regionKey=px;regionInfo={names};
+  regionShapes=shapes;regionKey=px;regionInfo={names};regionOutlines=outlines;
 }
 // 離島などの飛び地は除いて、主な範囲だけを画面に収める
 function coreShapes(){
@@ -663,7 +671,7 @@ const I18N={
 ja:{
   brand:"Mapp",tagline:"地図と郵便番号当てゲーム",introTag:"マップップ・地図と郵便番号ゲーム",pickMode:"モードを選んで、5つの場所を当てよう!",nextDart:"5つの場所を当てよう!",
   throw:"🎯 投げる",skip:"スキップ",zipTxt:"〒",ipxPh:"1〜3桁",ipxAria:"郵便番号の上1桁から3桁",
-  desc_pref:"日本の場所を見て、都道府県を当てる",desc_expert:"郵便番号を指定して、その中で街を当てる",
+  desc_pref:"日本の場所を見て、都道府県を当てる",desc_expert:"郵便番号を指定して、その範囲の中の街の名前(成城、砧など)を当てる",
   m_daily:"今日の問題",m_pref:"都道府県",m_expert:"郵便番号",
   replay:"▶ 最初から",replayTip:"オープニングをもう一度",
   round:(n,tot,narrow)=>narrow?`${n}/${tot}`:`ラウンド ${n}/${tot}`,total:n=>`🏆 ${n}点`,pts:n=>`${n}点`,digit:n=>`${n}桁`,
@@ -675,9 +683,9 @@ ja:{
   capEnter:"上1〜3桁を入力",capShow:"範囲を地図に表示中",capAnswered:(unit,zip)=>`正解の${unit} ${zip}`,unitZip:"郵便番号",
   hintScore:"郵便番号 7桁で10点 → 3桁で2点",hintLine:(what,score)=>`<span><b>${what}</b>を当てよう(${score})</span>`,
   tipPref:"地図は地名を消してあります。道や海岸線の形から推理しよう。桁が外れるたびに地図とストリートビューの視野が広がり、5桁からはストリートビューを歩いて周りを見られます",
-  tipZip:"上1〜3桁を入れると、その郵便番号の範囲を市区町村の境界で地図に緑で表示します(薄い色は、その市区町村の一部だけが範囲に含まれるところ)。範囲の中の市区町村か街の名前を答えてください。",
+  tipZip:"上1〜3桁を入れると、その郵便番号の範囲を地図に緑で表示します(薄い色は、その市区町村の一部だけが範囲に含まれるところ)。3桁まで入れると、その3桁の範囲の縁取りがオレンジの線で出ます。範囲の中の街の名前(例: 成城、砧)を答えてください。",
   pinNote:"📍 目印を立てました。答えは下の欄に入力してください",
-  pickPlease:"選択してください",lblPref:"都道府県",lblPx:"郵便番号の上1〜3桁",pxEx:"例: 154",lblPlace:"市区町村または街",placePh:"例: 世田谷区 または 三軒茶屋",submit:"回答する",
+  pickPlease:"選択してください",lblPref:"都道府県",lblPx:"郵便番号の上1〜3桁",pxEx:"例: 154",lblPlace:"街の名前",placePh:"例: 成城 または 砧",submit:"回答する",
   fillAll:"⚠ すべての欄を入力してください。",win:"🎉 当たり!! 🎉",cheer:["一番狭いヒントで的中!","お見事!","ナイス!"],
   winSub:(cheer,unit,seen)=>`${cheer} ${unit} ${seen}桁の段階で当てました`,lose:"😢 ハズレ",loseSub:(mine,wrong)=>`あなたの答え: ${mine}(違った項目: ${wrong})`,
   revealTitle:"正解の場所",zipMark:"〒",nextEnd:"結果を見る",nextDartBtn:"次のダーツへ",
@@ -804,6 +812,8 @@ function drawMap(){
       // 範囲を緑の線で囲って薄く塗る(一部だけが含まれる市区町村は、さらに薄く細く)
       s+=regionShapes.map(sh=>`<path d="${sh.rings.map(rg=>"M"+rg.map(([a,b])=>px(a,b).map(v=>Math.round(v*100)/100).join(",")).join("L")+"Z").join("")}" fill-rule="evenodd" fill="var(--ring)" fill-opacity="${sh.partial?.12:.3}" stroke="var(--ring)" stroke-opacity="${sh.partial?.65:1}" stroke-width="${sh.partial?2:3}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
     }else s+=regionBoxes(prefix,true).map(b=>{const [x0,y0]=px(b.lon[0],b.lat[1]),[x1,y1]=px(b.lon[1],b.lat[0]);return `<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" fill="var(--ring)" fill-opacity=".28" stroke="var(--ring)" stroke-width="3" vector-effect="non-scaling-stroke"/>`;}).join("");
+    // 3桁の郵便番号の範囲の縁取り
+    s+=regionOutlines.map(rg=>`<path d="M${rg.map(([a,b])=>px(a,b).map(v=>Math.round(v*100)/100).join(",")).join("L")}Z" fill="var(--warn)" fill-opacity="${prefix.length>=3?.16:.05}" stroke="var(--warn)" stroke-width="${prefix.length>=3?4:2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
   }else{
     const rad=RADIUS_KM[stage]/kmPerPx();
     s+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="var(--ring)" fill-opacity=".22" stroke="var(--ring)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
@@ -954,6 +964,7 @@ const base=s=>norm(s).replace(/(市|区|町|村)$/,"");
 const PREF_RE=/^(東京都|北海道|(京都|大阪)府|.{2,3}県)(?=.)/;
 const noPref=s=>norm(s).replace(PREF_RE,"").replace(/^[^郡]{1,4}郡(?=.+[町村]$)/,"");
 const cityOk=(v,q)=>{const p=(norm(v).match(PREF_RE)||[])[0];if(p&&q.pref&&p!==norm(q.pref))return false;v=noPref(v);return !!base(v)&&[q.city,q.cityMain||q.city].some(t=>norm(t)===v||base(t)===base(v));};
+const stripCity=(v,q)=>{let x=noPref(String(v||"").trim());for(const c of [q.city,q.cityMain]){if(c&&norm(x).startsWith(norm(c))&&x.length>norm(c).length){x=x.slice(norm(c).length);break;}}return x;}; // 「世田谷区成城」のように市区町村から書いても、街の名前の部分で判定する
 const townOk=(v,t)=>{const a=norm(v).replace(/\d+丁目$/,""),b=norm(t).replace(/\d+丁目$/,"");return a.length>0&&(a===b||(a.length>=2&&b.startsWith(a)));};
 const kan2n=t=>String(t).replace(/[一二三四五六七八九]?十?[一二三四五六七八九]?(?=丁目|番|号|$)/g,m=>{if(!m)return m;let n=0,t10=m.indexOf("十");if(t10<0)return String(KN[m]);n=(t10>0?KN[m[0]]:1)*10+(m.length>t10+1?KN[m[t10+1]]:0);return String(n);});
 const digits=t=>(kan2n(String(t)).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).match(/\d+/g)||[]).join("-");
@@ -972,7 +983,7 @@ function submitAnswer(){
   // 米国は英語で、大文字小文字・記号・空白の違いを無視して、city か町名(neighborhood)のどちらかが合えば正解
   const nEn=s=>String(s||"").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g,"");
   const placeUS=x=>{const a=nEn(x);return !!a&&(a===nEn(q.city)||(!!q.town&&a===nEn(q.town)));};
-  const right={pref:x=>x===q.pref,place:x=>isUS()?placeUS(x):(cityOk(x,q)||townOk(x,q.town||"")),city:x=>cityOk(x,q),town:x=>townOk(x,q.town),num:x=>!q.num||digits(x)===digits(q.num)};
+  const right={pref:x=>x===q.pref,place:x=>isUS()?placeUS(x):townOk(stripCity(x,q),q.town||""),city:x=>cityOk(x,q),town:x=>townOk(x,q.town),num:x=>!q.num||digits(x)===digits(q.num)};
   const ok=f.every(k=>right[k](v[k]));
   answered=true;tick();
   f.forEach(k=>{const el=$("a_"+k);if(el)el.disabled=true;});$("submit").style.display="none";
