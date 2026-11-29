@@ -28,7 +28,7 @@
 | 国旗 | モード | 答えるもの |
 |---|---|---|
 | 日本 | 都道府県当て | 都道府県を全件から選ぶ |
-| 日本 | 郵便番号街当て | 上1〜3桁の範囲に入る市区町村か街の名前を入力する |
+| 日本 | 郵便番号街当て | 上1〜3桁の範囲に入る街の名前(成城、砧など。町域)を入力する。市区町村だけでは正解にならない |
 | アメリカ | States | 州を全件から選ぶ |
 | アメリカ | Zipcodes | 上1〜3桁の範囲に入る city か town を入力する(大文字小文字・空白・記号の違いは無視) |
 
@@ -41,6 +41,8 @@
 
 - **日本**は市区町村の境界([demo/muni/](demo/muni/) のポリゴン)。上1〜3桁のどれでも、その桁で始まる郵便番号を含む市区町村をまとめて塗る。複数の3桁にまたがる市区町村は全体を塗り、名前に「(一部)」を付ける(地図では薄い色)。
 - **アメリカ**は ZIP3 ごとの凸包([demo/us-zip3.json](demo/us-zip3.json))。区域線ではなく、おおよその範囲。
+
+3桁まで入れると、その3桁の範囲の縁取りをオレンジの線で重ねる(`zip3-area.json`)。これも町域の代表点から作ったおおよその輪郭で、隣の3桁と少し重なることがある。
 
 境界は正確な郵便区ではない。日本は、GeoNames の郵便番号の緯度経度を市区町村ポリゴンに当てて対応を作っているので、境目では誤差が出ることがある。郵便番号 100 のように離島を含む範囲は、表示のズームからは外している。
 
@@ -56,6 +58,7 @@
 | スクリプト | 入力 | 出力 |
 |---|---|---|
 | [scripts/gen-zip3.mjs](scripts/gen-zip3.mjs) | 国土数値情報の市区町村境界(SmartNews 配布の GeoJSON)と GeoNames の `JP.txt` | [demo/zip3.json](demo/zip3.json)、[demo/muni/](demo/muni/) |
+| [scripts/gen-zip3-area.mjs](scripts/gen-zip3-area.mjs) | GeoNames の `JP.txt` | [demo/zip3-area.json](demo/zip3-area.json)(上3桁ごとの範囲の縁取り。郵便番号の点から作ったおおよその輪郭) |
 | [scripts/gen-us-zip3.mjs](scripts/gen-us-zip3.mjs) | GeoNames の `US.txt`(本土48州と DC) | [demo/us-zip3.json](demo/us-zip3.json) |
 
 ```bash
