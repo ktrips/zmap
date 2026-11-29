@@ -76,16 +76,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .result.lose{background:#e2e8f0;color:#334155}
 .result.warn{background:#fee2e2;color:#7f1d1d;font-size:14px;padding:8px}
 .result.final{background:linear-gradient(135deg,#a7f3d0,#34d399);color:#053b2a}
-.result .big{font-size:30px;font-weight:800;line-height:1.2}
-.result .pts{font-size:46px;font-weight:900;line-height:1.1;margin:4px 0}
-.result .sub{font-size:13px;opacity:.85}
-.result .answer{font-size:24px;font-weight:900;line-height:1.3;margin:6px 0 8px}
+.result .big{font-size:24px;font-weight:800;line-height:1.2}
+.result .pts{font-size:37px;font-weight:900;line-height:1.1;margin:4px 0}
+.result .sub{font-size:10.5px;opacity:.85}
+.result .answer{font-size:19px;font-weight:900;line-height:1.3;margin:6px 0 8px}
 .reveal{display:none;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--acc2)}
 .reveal.show{display:block;animation:pop .4s ease-out}
 .reveal small{display:block;font-size:12px;color:var(--mute)}
 .reveal b{display:block;font-size:30px;line-height:1.25;font-weight:900}
 .reveal span{font:600 14px ui-monospace,Menlo,monospace;color:var(--mute)}
-@media(max-width:720px){.reveal b{font-size:23px}.result .answer{font-size:20px}}
+@media(max-width:720px){.reveal b{font-size:23px}.result .answer{font-size:16px}}
 .result .conf{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards;pointer-events:none}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes fall{to{transform:translateY(240px) rotate(540deg);opacity:0}}
@@ -106,13 +106,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .steps i.on{background:var(--acc)}
 #sv{display:block;width:100%;height:240px;background:#9cc}
 #gsv{display:none;width:100%;height:380px}
-#gmap{display:none;width:100%;height:clamp(600px,82dvh,920px)}
+#gmap{display:none;width:100%;height:clamp(480px,66dvh,736px)}
 @media(max-width:720px){#gsv{height:300px}}
 .gm #gsv,.gm #gmap{display:block}.gm #sv,.gm #map{display:none}
 @keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(460px)}}
 .cloud{animation:drift 40s linear infinite}
 @media (prefers-reduced-motion:reduce){.cloud{animation:none}}
-#map{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair;background:var(--sea)}
+#map{display:block;width:100%;height:clamp(480px,66dvh,736px);touch-action:manipulation;cursor:crosshair;background:var(--sea)}
 .info{padding:10px 12px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
 .info b{color:var(--ink)}
 .msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--acc2);display:none}
@@ -133,7 +133,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* 案内 → 選択 → 説明を、ブランドの下に縦に並べる(地球儀はこの下に描く) */
 #top{position:absolute;left:0;right:0;top:calc(92px + env(safe-area-inset-top));z-index:11;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px;color:#fff;text-align:center;text-shadow:0 2px 12px #000}
 #title{font:600 15px/1.4 system-ui;letter-spacing:.04em;min-height:1.4em}
+#title.dart{font:800 22px/1.3 system-ui;letter-spacing:.06em}
 #title small{display:none}
+#recap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#recap:empty{display:none}
+#recap span{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;font:700 14px/1.2 system-ui}
+#recap b.ok{color:#3ecf9f}
+#recap b.ng{color:#f87171}
+#dartno{font:800 16px/1.2 system-ui;letter-spacing:.08em;color:#3ecf9f}
+#dartno:empty{display:none}
 #ctrl{display:flex;flex-wrap:nowrap;gap:10px;justify-content:center;align-items:center;text-shadow:none}
 #ctrl select{background:#fff;color:#111;font-size:16px;padding:10px 12px}
 #ctrl button{font-size:18px;padding:10px 24px}
@@ -238,7 +246,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="note" id="note"></p>
 </div>
 
-<div id="intro"><canvas id="ic"></canvas><div id="brand"><img src="favicon.svg" alt="" width="45" height="45"><div><div class="nm"><b id="brandname">Mapp</b><span id="flags"><button type="button" data-lang="ja" aria-label="日本語">🇯🇵</button><button type="button" data-lang="en" aria-label="English">🇺🇸</button></span></div><small id="tagline"></small></div></div><div id="top"><div id="title"></div><div id="ctrl"><select id="imode"></select><label id="pxlab"><span id="pxtxt"></span><input id="ipx" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="throw" class="primary" type="button"></button></div><span id="pxhint"></span><div id="modedesc"></div></div><button id="skip" type="button"></button></div>
+<div id="intro"><canvas id="ic"></canvas><div id="brand"><img src="favicon.svg" alt="" width="45" height="45"><div><div class="nm"><b id="brandname">Mapp</b><span id="flags"><button type="button" data-lang="ja" aria-label="日本語">🇯🇵</button><button type="button" data-lang="en" aria-label="English">🇺🇸</button></span></div><small id="tagline"></small></div></div><div id="top"><div id="recap"></div><div id="title"></div><div id="dartno"></div><div id="ctrl"><select id="imode"></select><label id="pxlab"><span id="pxtxt"></span><input id="ipx" inputmode="numeric" maxlength="3" autocomplete="off"></label><button id="throw" class="primary" type="button"></button></div><span id="pxhint"></span><div id="modedesc"></div></div><button id="skip" type="button"></button></div>
 <script src="config.js"></script>
 <script src="map-style.js"></script>
 <script src="native.js"></script>
@@ -299,11 +307,11 @@ function gDrawMap(){
     if(regionShapes.length){
       for(const s of regionShapes)
         gRegions.push(new google.maps.Polygon({map:gmap,paths:s.rings.map(rg=>rg.map(([x,y])=>({lat:y,lng:x}))),strokeColor:"#0b7a5c",strokeOpacity:s.partial?.65:1,strokeWeight:s.partial?2:3,fillColor:"#2fbf8f",fillOpacity:s.partial?.14:.3,clickable:false}));
-    }else for(const b of regionBoxes(prefix,true))
+    }else for(const b of regionBoxes(regionPrefix(),true))
       gRegions.push(new google.maps.Rectangle({map:gmap,bounds:{north:b.lat[1],south:b.lat[0],east:b.lon[1],west:b.lon[0]},strokeColor:"#0b7a5c",strokeWeight:2,fillColor:"#0b7a5c",fillOpacity:.2,clickable:false}));
     // 3桁の郵便番号の範囲の縁取り(桁が増えて3桁になると、その範囲の輪郭が太く出る)
     for(const rg of regionOutlines)
-      gRegions.push(new google.maps.Polygon({map:gmap,paths:[rg.map(([x,y])=>({lat:y,lng:x}))],strokeColor:"#c2410c",strokeOpacity:1,strokeWeight:prefix.length>=3?4:2,fillColor:"#fb923c",fillOpacity:prefix.length>=3?.16:.05,clickable:false,zIndex:5}));
+      gRegions.push(new google.maps.Polygon({map:gmap,paths:[rg.map(([x,y])=>({lat:y,lng:x}))],strokeColor:"#c2410c",strokeOpacity:1,strokeWeight:regionPrefix().length>=3?4:2,fillColor:"#fb923c",fillOpacity:regionPrefix().length>=3?.16:.05,clickable:false,zIndex:5}));
   }else gcircle=new google.maps.Circle({map:gmap,center:c,radius:RADIUS_KM[stage]*1000,strokeColor:"#0b7a5c",strokeWeight:2,fillColor:"#0b7a5c",fillOpacity:.22,clickable:false});
   if(gpin)gpin.setMap(null);if(gtruth)gtruth.setMap(null);if(gline)gline.setMap(null);
   gpin=gtruth=gline=null;
@@ -459,7 +467,7 @@ function regionBBox(){
   let lon0=1e9,lon1=-1e9,lat0=1e9,lat1=-1e9,any=false;
   const add=(x,y)=>{any=true;lon0=Math.min(lon0,x);lon1=Math.max(lon1,x);lat0=Math.min(lat0,y);lat1=Math.max(lat1,y);};
   if(regionShapes.length)for(const s of coreShapes())for(const [x,y] of s.rings[0])add(x,y);
-  else for(const b of fallbackBoxes(prefix,true)){add(b.lon[0],b.lat[0]);add(b.lon[1],b.lat[1]);}
+  else for(const b of fallbackBoxes(regionPrefix(),true)){add(b.lon[0],b.lat[0]);add(b.lon[1],b.lat[1]);}
   return any?{lon0,lon1,lat0,lat1}:null;
 }
 // 出題地点を探す範囲(読み込み済みの範囲の外接矩形)
@@ -669,7 +677,7 @@ const isUS=()=>LANG==="en";                       // 国は言語で決まる(�
 const isZipMode=()=>mode==="expert"||mode==="uszip"; // 郵便番号を入れて街を当てるモード
 const I18N={
 ja:{
-  brand:"Mapp",tagline:"地図と郵便番号当てゲーム",introTag:"マップップ・地図と郵便番号ゲーム",pickMode:"モードを選んで、5つの場所を当てよう!",nextDart:"5つの場所を当てよう!",
+  brand:"Mapp",tagline:"地図と郵便番号当てゲーム",introTag:"マップップ・地図と郵便番号ゲーム",pickMode:"モードを選んで、5つの場所を当てよう!",nextDart:"5つの場所を当てよう!",recap:n=>`${n}回目`,dartNth:n=>`${n}回目のダーツ`,dartNext:(n,tot)=>`次は ${n} / ${tot}`,
   throw:"🎯 投げる",skip:"スキップ",zipTxt:"〒",ipxPh:"1〜3桁",ipxAria:"郵便番号の上1桁から3桁",
   desc_pref:"日本の場所を見て、都道府県を当てる",desc_expert:"郵便番号を指定して、その範囲の中の街の名前(成城、砧など)を当てる",
   m_daily:"今日の問題",m_pref:"都道府県",m_expert:"郵便番号",
@@ -681,9 +689,9 @@ ja:{
   fov:d=>`視野 ${d}°`,fovAbout:d=>`視野 約${d}°`,noSV:"この地点はストリートビューがありません",
   radius:km=>`半径 約${km}km`,zipArea:"郵便番号の範囲",
   capEnter:"上1〜3桁を入力",capShow:"範囲を地図に表示中",capAnswered:(unit,zip)=>`正解の${unit} ${zip}`,unitZip:"郵便番号",
-  hintScore:"郵便番号 7桁で10点 → 3桁で2点",hintLine:(what,score)=>`<span><b>${what}</b>を当てよう(${score})</span>`,
-  tipPref:"地図は地名を消してあります。道や海岸線の形から推理しよう。桁が外れるたびに地図とストリートビューの視野が広がり、5桁からはストリートビューを歩いて周りを見られます",
-  tipZip:"上1〜3桁を入れると、その郵便番号の範囲を地図に緑で表示します(薄い色は、その市区町村の一部だけが範囲に含まれるところ)。3桁まで入れると、その3桁の範囲の縁取りがオレンジの線で出ます。範囲の中の街の名前(例: 成城、砧)を答えてください。",
+  hintScore:"郵便番号 7桁で10点 → 3桁で2点",hintScoreZip:"広げるほど点が下がる 10→2点",hintLine:(what,score)=>`<span><b>${what}</b>を当てよう(${score})</span>`,
+  tipPref:"地名は消してあります。道や海岸線から推理しよう",
+  tipZip:"範囲の中の街の名前を答えよう。広げると次の桁が見えて範囲が絞られます",
   pinNote:"📍 目印を立てました。答えは下の欄に入力してください",
   pickPlease:"選択してください",lblPref:"都道府県",lblPx:"郵便番号の上1〜3桁",pxEx:"例: 154",lblPlace:"街の名前",placePh:"例: 成城 または 砧",submit:"回答する",
   fillAll:"⚠ すべての欄を入力してください。",win:"🎉 当たり!! 🎉",cheer:["一番狭いヒントで的中!","お見事!","ナイス!"],
@@ -699,10 +707,10 @@ ja:{
   noSVRounds:"ストリートビューのある出題地点を集められませんでした",noGeocode:"Geocoding で必要な出題地点を取得できませんでした",
   noPractice:"この番号の練習問題はありません。別の桁を入れてください",finding:"出題地点を探しています…",noRounds:"出題を用意できませんでした",noQuestion:"出題がありません",
   practice5:"練習用の5問(地図は簡易表示)",practiceZip:"練習用の問題(地図は簡易表示)",practiceZip2:"この番号は練習用の問題です",practiceFail:"地図を読み込めないため練習用の問題で遊んでいます",enterPrefix:"上1〜3桁を入れて開始",
-  note:`遊び方: 最初の画面か右上のメニューでゲームを選びます。<b>都道府県当て</b>(日本)が標準です。<b>郵便番号街当て</b>は郵便番号の上1〜3桁を入れると、その範囲を市区町村の境界で地図に緑で表示し、範囲の中の市区町村か街の名前を答えます。最初の画面の国旗でアメリカ版(States / Zipcodes)に切り替えられます。<br>郵便番号は20秒ごとに下の桁が外れ、見えていた桁数で得点が決まります。7桁 10点 / 6桁 8点 / 5桁 6点 / 4桁 4点 / 3桁 2点、外れは0点。5問で最大50点です。`
+  note:`遊び方: 最初の画面か右上のメニューでゲームを選びます。<b>都道府県当て</b>(日本)が標準です。<b>郵便番号街当て</b>は郵便番号の上1〜3桁を入れると、その範囲を市区町村の境界で地図に緑で表示し、範囲の中の市区町村か街の名前を答えます。ヒントを広げるたび(20秒ごと)に郵便番号の次の桁が左から見えて、範囲が絞られます(例: 15 → 157 で世田谷区)。最初の画面の国旗でアメリカ版(States / Zipcodes)に切り替えられます。<br>得点はヒントの段階で決まります。最初のヒント 10点 → 8点 → 6点 → 4点 → 2点、外れは0点。5問で最大50点です。都道府県当ては、20秒ごとに郵便番号の下の桁が外れて地図が広がり、見えていた桁数(7桁 10点 〜 3桁 2点)で得点が決まります。`
 },
 en:{
-  brand:"Mapp",tagline:"Zipcode Map Game",introTag:"Zipcode Map Game",pickMode:"Pick a mode, then find 5 places!",nextDart:"Find the 5 places!",
+  brand:"Mapp",tagline:"Zipcode Map Game",introTag:"Zipcode Map Game",pickMode:"Pick a mode, then find 5 places!",nextDart:"Find the 5 places!",recap:n=>`#${n}`,dartNth:n=>`Dart ${n}`,dartNext:(n,tot)=>`Next: ${n} / ${tot}`,
   throw:"🎯 Throw",skip:"Skip",zipTxt:"〒",ipxPh:"1–3",ipxAria:"First 1 to 3 digits of the ZIP code",
   desc_state:"Look at the place and guess the US state",desc_uszip:"Pick a ZIP prefix, then guess the town inside it",
   m_state:"States",m_uszip:"Zipcodes",
@@ -714,9 +722,9 @@ en:{
   fov:d=>`View ${d}°`,fovAbout:d=>`View ~${d}°`,noSV:"No Street View at this spot",
   radius:km=>`Radius ~${km} km`,zipArea:"ZIP area",
   capEnter:"Enter 1–3 digits",capShow:"Showing the area on the map",capAnswered:(unit,zip)=>`Answer: ${unit} ${zip}`,unitZip:"ZIP",
-  hintScore:"5 digits = 10 pt → 1 digit = 2 pt",hintLine:(what,score)=>`<span><b>Guess the ${what}</b> (${score})</span>`,
-  tipPref:"Place names are hidden. Read the roads and coastlines. Every time a digit drops, the map and Street View widen — from 3 digits you can walk around in Street View.",
-  tipZip:"Type 1–3 digits of a ZIP code and the area is outlined in green on the map (an approximate range). Then guess the city or town inside it.",
+  hintScore:"5 digits = 10 pt → 1 digit = 2 pt",hintScoreZip:"Wider hint = fewer points: 10 → 2 pt",hintLine:(what,score)=>`<span><b>Guess the ${what}</b> (${score})</span>`,
+  tipPref:"Place names are hidden. Reason from roads and coastlines",
+  tipZip:"Name the town inside the area. Widen to reveal the next digit and narrow its range",
   pinNote:"📍 Marker placed. Type your answer below.",
   pickPlease:"Select…",lblPref:"State",lblPx:"ZIP prefix (1–3 digits)",pxEx:"e.g. 100",lblPlace:"City or town",placePh:"e.g. Seattle",submit:"Submit",
   fillAll:"⚠ Please fill in every field.",win:"🎉 Correct!! 🎉",cheer:["Perfect at the narrowest hint!","Great!","Nice!"],
@@ -771,6 +779,24 @@ const W=400,H=480;
 function px(lon,lat){return [(lon-FRAME.lon0)/(FRAME.lon1-FRAME.lon0)*W,(FRAME.lat1-lat)/(FRAME.lat1-FRAME.lat0)*H];}
 function kmPerPx(){return (111*(FRAME.lat1-FRAME.lat0))/H;}
 function zipLen(){return isUS()?5:7;}
+// ---- 郵便番号モード: ヒントを広げるたびに、正解の郵便番号が上の桁から1桁ずつ見えて、地図の範囲が絞られる ----
+// 最初に入れた上1〜3桁(prefix)が出発点。stage が進むと桁が増える(例: 15 → 157 で世田谷区)。範囲の地図は上3桁まで
+const zipBase=()=>Math.min(3,Math.max(1,String(prefix||"").length));
+function shownZipPrefix(){
+  const base=String(prefix||"").replace(/\D/g,"").slice(0,3),z=String((ROUNDS[r]&&ROUNDS[r].zip)||"").replace(/\D/g,"");
+  if(!base||!z.startsWith(base))return base;
+  return z.slice(0,Math.min(zipLen(),base.length+stage));
+}
+const regionPrefix=()=>isZipMode()?shownZipPrefix().slice(0,3):prefix;
+const maxStage=()=>isZipMode()?Math.max(1,Math.min(4,zipLen()-zipBase())):4;
+const seenDigits=stg=>isZipMode()?Math.min(zipLen(),zipBase()+stg):zipLen()-stg;
+async function zipSync(){   // いまの桁に合わせて範囲を読み込み直して、地図を寄せる
+  if(!isZipMode()||answered)return;
+  const rr=r,st=stage;
+  try{await loadRegion(regionPrefix());}catch(e){console.warn(e);}
+  if(answered||rr!==r||st!==stage)return;
+  render();fitRegion();
+}
 const ISLANDS=[
  [[130.9,34.0],[131.0,34.4],[132.5,35.4],[134.2,35.6],[135.7,35.7],[136.0,36.2],[136.7,37.3],[137.3,37.5],[138.5,37.4],[139.0,38.0],[139.8,39.5],[140.0,40.5],[140.3,41.2],[141.4,41.4],[141.5,40.0],[141.9,39.0],[141.0,38.2],[140.9,37.0],[140.6,36.2],[140.9,35.7],[140.3,35.2],[139.8,34.9],[139.2,35.2],[138.8,34.7],[137.3,34.6],[136.9,34.7],[136.3,34.2],[135.2,33.5],[135.1,34.3],[134.8,34.7],[133.0,34.4],[132.2,34.2]],
  [[140.0,41.6],[140.3,43.2],[141.4,43.2],[141.7,45.4],[142.9,44.3],[144.4,44.0],[145.5,43.4],[144.2,42.9],[143.3,42.0],[141.0,42.4]],
@@ -811,9 +837,9 @@ function drawMap(){
     if(regionShapes.length){
       // 範囲を緑の線で囲って薄く塗る(一部だけが含まれる市区町村は、さらに薄く細く)
       s+=regionShapes.map(sh=>`<path d="${sh.rings.map(rg=>"M"+rg.map(([a,b])=>px(a,b).map(v=>Math.round(v*100)/100).join(",")).join("L")+"Z").join("")}" fill-rule="evenodd" fill="var(--ring)" fill-opacity="${sh.partial?.12:.3}" stroke="var(--ring)" stroke-opacity="${sh.partial?.65:1}" stroke-width="${sh.partial?2:3}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
-    }else s+=regionBoxes(prefix,true).map(b=>{const [x0,y0]=px(b.lon[0],b.lat[1]),[x1,y1]=px(b.lon[1],b.lat[0]);return `<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" fill="var(--ring)" fill-opacity=".28" stroke="var(--ring)" stroke-width="3" vector-effect="non-scaling-stroke"/>`;}).join("");
+    }else s+=regionBoxes(regionPrefix(),true).map(b=>{const [x0,y0]=px(b.lon[0],b.lat[1]),[x1,y1]=px(b.lon[1],b.lat[0]);return `<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" fill="var(--ring)" fill-opacity=".28" stroke="var(--ring)" stroke-width="3" vector-effect="non-scaling-stroke"/>`;}).join("");
     // 3桁の郵便番号の範囲の縁取り
-    s+=regionOutlines.map(rg=>`<path d="M${rg.map(([a,b])=>px(a,b).map(v=>Math.round(v*100)/100).join(",")).join("L")}Z" fill="var(--warn)" fill-opacity="${prefix.length>=3?.16:.05}" stroke="var(--warn)" stroke-width="${prefix.length>=3?4:2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
+    s+=regionOutlines.map(rg=>`<path d="M${rg.map(([a,b])=>px(a,b).map(v=>Math.round(v*100)/100).join(",")).join("L")}Z" fill="var(--warn)" fill-opacity="${regionPrefix().length>=3?.16:.05}" stroke="var(--warn)" stroke-width="${regionPrefix().length>=3?4:2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join("");
   }else{
     const rad=RADIUS_KM[stage]/kmPerPx();
     s+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="var(--ring)" fill-opacity=".22" stroke="var(--ring)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
@@ -845,19 +871,19 @@ function drawSV(){
 }
 function shownZipDigits(){
   const len=zipLen();
-  if(isZipMode()&&!answered)return ((prefix||"")+"_".repeat(len)).slice(0,len);
   const z=String((ROUNDS[r]&&ROUNDS[r].zip)||"").replace(/\D/g,"");
+  if(isZipMode())return ((answered?z:shownZipPrefix())+"_".repeat(len)).slice(0,len);
   const keep=Math.max(0,len-stage);
   return (z.slice(0,keep)+"_".repeat(len)).slice(0,len);
 }
 function drawZip(){
   if(!ROUNDS[r])return;
   const len=zipLen(),d=shownZipDigits();
-  const keep=isZipMode()&&!answered?(prefix||"").length:len-stage;
+  const zm=isZipMode(),keep=zm?(answered?len:shownZipPrefix().length):len-stage;
   let html=`<div class="zboard">`;
   for(let i=0;i<len;i++){
     if(len===7&&i===3)html+=`<div class="zcol hy"><span class="zd">-</span></div>`;
-    const stageAt=len-1-i;
+    const stageAt=zm?i-(zipBase()-1):len-1-i;   // 郵便番号モードは、その桁が見える段階(左から増える)
     let mark="";
     if(stageAt>=0&&stageAt<=4){
       const cls=stageAt===stage?"now":stageAt<stage?"past":(answered?"":"next");
@@ -879,14 +905,14 @@ function updateLadder(){
 }
 function tick(){
   if(answered){clearInterval(timer);$("cdtxt").textContent="";$("cdbar").style.width="0";return;}
-  if(stage>=4){$("cdbar").style.width="0";$("cdtxt").textContent=t("lastHint");return;}
+  if(stage>=maxStage()){$("cdbar").style.width="0";$("cdtxt").textContent=t("lastHint");return;}
   const left=deadline-performance.now();
   if(left<=0){widen();return;}
   $("cdbar").style.width=(left/STAGE_MS*100)+"%";$("cdbar").className=left<5000?"low":"";
   $("cdtxt").innerHTML=t("cd",Math.ceil(left/1000),POINTS[stage+1]);
 }
 function schedule(){clearInterval(timer);deadline=performance.now()+STAGE_MS;tick();timer=setInterval(tick,100);}
-function widen(to){const n=Math.min(4,to??stage+1);if(answered||n<=stage)return;stage=n;$("widen").disabled=stage>=4;zmapNative.haptic("light");deadline=performance.now()+STAGE_MS;render();if(isZipMode()&&!answered)fitRegion();else setVB(vbFor(stage));hint();}
+function widen(to){const n=Math.min(maxStage(),to??stage+1);if(answered||n<=stage)return;stage=n;$("widen").disabled=stage>=maxStage();zmapNative.haptic("light");deadline=performance.now()+STAGE_MS;render();if(isZipMode())zipSync();else setVB(vbFor(stage));hint();}
 function syncChrome(){
   const m=MODES[mode]||MODES.pref;
   if($("menubtn"))$("menubtn").textContent=(DAILY?t("m_daily"):m.short)+" ▾";
@@ -903,7 +929,7 @@ function goGame(which){
 }
 function hint(){
   const m=MODES[mode]||MODES.pref;
-  const score=t("hintScore");
+  const score=t(isZipMode()?"hintScoreZip":"hintScore");
   const tip=isZipMode()?t("tipZip"):t("tipPref");
   $("hint").innerHTML=`${t("hintLine",m.what,score)}<span>${tip}</span>`;
   if($("dbadge"))$("dbadge").textContent=m.short||m.label;
@@ -936,24 +962,14 @@ const COUNTRY={JP:"🇯🇵 日本",US:"🇺🇸 アメリカ",GB:"🇬🇧 イ�
 function buildForm(){
   let body="";
   if(isZipMode()){
-    body=`<label class="full">${t("lblPx")}<input id="px" inputmode="numeric" maxlength="3" autocomplete="off" value="${(prefix||"").replace(/\D/g,"")}" placeholder="${t("pxEx")}"></label><label class="full">${t("lblPlace")}<input id="a_place" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t("placePh")}" enterkeyhint="go"></label>`;
+    body=`<label class="full">${t("lblPlace")}<input id="a_place" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t("placePh")}" enterkeyhint="go"></label>`;
   }else if(mode==="state"){
     body=`<label class="full">${t("lblPref")}<select id="a_pref"><option value="">${t("pickPlease")}</option>${STATES.map(p=>`<option>${p}</option>`).join("")}</select></label>`;
   }else{
     body=`<label class="full">${t("lblPref")}<select id="a_pref"><option value="">${t("pickPlease")}</option>${PREFS.map(p=>`<option>${p}</option>`).join("")}</select></label>`;
   }
   $("ans").innerHTML=body+`<button id="submit" class="primary" type="button">${t("submit")}</button>`;
-  const pxEl=$("px");
-  // 桁を入れるたびに、その郵便番号の範囲を地図に出して、そこへ寄る
-  if(pxEl)pxEl.oninput=async()=>{
-    const v=pxEl.value.replace(/\D/g,"").slice(0,3);pxEl.value=v;
-    if(!v)return;
-    try{await loadRegion(v);}catch(e){console.warn(e);}
-    if(pxEl.value!==v||answered)return;
-    if(regionShapes.length||regionBoxes(v,true).length){prefix=v;fitRegion();drawZip();}
-    else if(prefix)loadRegion(prefix).then(()=>{fitRegion();drawZip();});   // 該当なし: 直前の範囲に戻す
-  };
-  $("ans").querySelectorAll("input").forEach(el=>{if(el.id==="px")return;el.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)submitAnswer();};});
+  $("ans").querySelectorAll("input").forEach(el=>{el.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)submitAnswer();};});
   $("submit").onclick=submitAnswer;
 }
 // 入力の揺れを吸収して比べる(全角/半角、漢数字、末尾の「市・区・町・村」、丁目)
@@ -993,7 +1009,7 @@ function submitAnswer(){
   const mine=f.map(k=>v[k]).join(" ");
   zmapNative.haptic(ok?"success":"error");
   if(ok){
-    const seen=zipLen()-stage,unit=t("unitZip");
+    const seen=seenDigits(stage),unit=t("unitZip");
     const cheer=t("cheer")[stage===0?0:stage===1?1:2];
     showResult(`<div class="big">${t("win")}</div><div class="pts">+${t("pts",pts)}</div><div class="answer">📍 ${fullAnswer(q)}</div><div class="sub">${t("winSub",cheer,unit,seen)}</div>`,"win",true);
   }else{
@@ -1043,7 +1059,7 @@ $("next").onclick=()=>{
     const marks=results.map(x=>x.hit?(x.stage===0?"🟨":"🟩"):"⬜");
     const qs=DAILY?"?daily=1":(mode==="pref"?"":"?mode="+mode);
     const shareText=t("shareText",MODES[mode].short,DAILY?t("dailyWord",TODAY):"",fmt(total),marks.join(""),`${location.origin}${location.pathname}${qs}`);
-    showResult(`<div class="big">${t("gameOver")}</div><div class="pts">${t("pts",fmt(total))}</div><div class="sub">${t("finalSub",rating(total),MODES[mode].label)}<br>${results.map((x,i)=>marks[i]+(x.hit?t("digit",zipLen()-x.stage):"")).join(" ")}</div>`+
+    showResult(`<div class="big">${t("gameOver")}</div><div class="pts">${t("pts",fmt(total))}</div><div class="sub">${t("finalSub",rating(total),MODES[mode].label)}<br>${results.map((x,i)=>marks[i]+(x.hit?t("digit",seenDigits(x.stage)):"")).join(" ")}</div>`+
       `<div class="bar" style="justify-content:center;margin-top:10px"><button id="share">${t("share")}</button>${zmapNative.inApp?`<button id="lb">${t("rank")}</button>`:""}</div>`+saveHistory(marks.join("")),"final",total>0);
     $("share").onclick=()=>zmapNative.share(shareText);
     if($("lb"))$("lb").onclick=zmapNative.leaderboard;
@@ -1051,7 +1067,7 @@ $("next").onclick=()=>{
     zmapNative.askReminder();
     $("next").textContent=t("again");$("next").onclick=()=>location.reload();return;}
   cancelAnimationFrame(vbAnim);r++;stage=0;answered=false;pin=null;$('pinst').style.display='none';$("reveal").className="reveal";vb=vbFor(0);hideResult();$("widen").disabled=false;$("next").style.display="none";
-  render();if(isZipMode())fitRegion();else if(gMode)gSetView();startIntro(()=>{hint();schedule();},true);
+  render();if(isZipMode())zipSync();else if(gMode)gSetView();startIntro(()=>{hint();schedule();},true);
 };
 
 // ---- オープニング: 地球儀 → ダーツ → ズームイン ----
@@ -1072,11 +1088,21 @@ const LAND=[
 ];
 const ICE=[[[-55,60],[-45,60],[-20,70],[-18,80],[-40,83],[-60,80],[-70,77],[-55,70]]];
 const D2R=Math.PI/180,TILT=22*D2R;
+// 2回目以降の地球儀: これまでの◯×と、いま投げる回数・次の回数
+function showDartHead(){
+  const rec=$("recap"),no=$("dartno"),title=$("title");
+  if(!rec||!no||!title)return;
+  if(r<=0){rec.innerHTML="";no.textContent="";title.classList.remove("dart");title.textContent=t("pickMode");return;}
+  rec.innerHTML=results.map((x,i)=>`<span>${t("recap",i+1)} <b class="${x.hit?"ok":"ng"}">${x.hit?"◯":"×"}</b></span>`).join("");
+  title.classList.add("dart");
+  title.textContent=t("dartNth",r+1);
+  no.textContent=t("dartNext",r+1,ROUNDS.length||5);
+}
 function startIntro(done,auto){
   const intro=$("intro"),cv=$("ic"),ctx=cv.getContext("2d");
   let finished=false,raf,tThrow=null,a0=0,l0F=0,curL0=0;
   intro.style.display="block";intro.style.opacity="";$("title").style.opacity="1";
-  $("title").textContent=r===0?t("pickMode"):t("nextDart");
+  showDartHead();
   $("ctrl").style.display="flex";
   // モードと言語はゲームの途中で変えられない。選べるのは1投目だけ
   const sel=$("imode");sel.value=mode;sel.style.display=r===0?"":"none";
@@ -1123,11 +1149,12 @@ function startIntro(done,auto){
     }
     q=ROUNDS[r];
     if(!q){$("ctrl").style.display="flex";$("title").textContent=t("noQuestion");return false;}
-    $("title").textContent=t("nextDart");
+    if(r===0)$("title").textContent=t("nextDart");
+    else showDartHead();
     $("title").style.opacity="1";
     return true;
   }
-  const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(raf);removeEventListener("resize",size);intro.style.display="none";intro.style.opacity="";$("ctrl").style.display="none";buildForm();hint();render();if(isZipMode())fitRegion();else setVB(vbFor(0),true);done();};
+  const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(raf);removeEventListener("resize",size);intro.style.display="none";intro.style.opacity="";$("ctrl").style.display="none";buildForm();hint();render();if(isZipMode())zipSync();else setVB(vbFor(0),true);done();};
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("skip").onclick=async()=>{
     if(loading||finished)return;loading=true;
@@ -1158,7 +1185,8 @@ function startIntro(done,auto){
     return [cx+R*x,cy-R*y,z>=0];
   }
   const start=performance.now();
-  if(auto){$("ctrl").style.display="none";setTimeout(()=>$("throw").onclick(),600);}
+  // 2回目以降は結果と回数を読むため、自動では進めない
+  if(auto&&r===0){$("ctrl").style.display="none";setTimeout(()=>$("throw").onclick(),600);}
   function frame(now){
     const t=(now-start)/1000;const tau=tThrow===null?-1:t-tThrow;
     ctx.setTransform(dpr,0,0,dpr,0,0);
