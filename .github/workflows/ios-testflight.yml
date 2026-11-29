@@ -117,9 +117,11 @@ jobs:
       # 溜まると上限に達して Archive が失敗するので、成否にかかわらず最後に片付ける(自分の証明書と配布用証明書は残す)
       - name: CI が作った開発用証明書を片付ける
         if: always()
+        continue-on-error: true   # 片付けに失敗しても配布の成否には影響させない
         run: |
-          pip3 install --quiet pyjwt cryptography requests || true
-          python3 - <<'PY'
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography requests
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
           import os,time,jwt,requests
           kid,iss=os.environ["ASC_KEY_ID"],os.environ["ASC_ISSUER_ID"]
           key=open(os.path.expanduser(f"~/.private_keys/AuthKey_{kid}.p8")).read()
